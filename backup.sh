@@ -60,9 +60,12 @@ backup_packages() {
   apt-mark showmanual | sort -u > "$REPO_DIR/packages/apt-manual-raw.txt"
   if [[ -f "$REPO_DIR/packages/system-base-ignore.txt" ]]; then
     grep -vxFf <(grep -vE '^\s*(#|$)' "$REPO_DIR/packages/system-base-ignore.txt") \
-      "$REPO_DIR/packages/apt-manual-raw.txt" > "$REPO_DIR/packages/apt-apps.txt" || true
+      "$REPO_DIR/packages/apt-manual-raw.txt" \
+      | grep -vE '^(linux-(image|headers|modules|generic|tools|hwe)|nvidia-|libnvidia-|grub-|shim-|efibootmgr|steam-libs)' \
+      > "$REPO_DIR/packages/apt-apps.txt" || true
   else
-    cp "$REPO_DIR/packages/apt-manual-raw.txt" "$REPO_DIR/packages/apt-apps.txt"
+    grep -vE '^(linux-(image|headers|modules|generic|tools|hwe)|nvidia-|libnvidia-|grub-|shim-|efibootmgr|steam-libs)' \
+      "$REPO_DIR/packages/apt-manual-raw.txt" > "$REPO_DIR/packages/apt-apps.txt" || true
   fi
 
   log "Copying third-party APT source references..."
@@ -81,7 +84,7 @@ backup_packages() {
     log "Exporting Snap packages..."
     snap list > "$REPO_DIR/packages/snap-raw.txt"
     awk 'NR>1 {print $1}' "$REPO_DIR/packages/snap-raw.txt" \
-      | grep -vxE 'bare|core[0-9]*|cups|desktop-security-center|firmware-updater|gnome-.*|gtk-common-themes|kf6-.*|mesa-.*|prompting-client|snap-store|snapd|snapd-desktop-integration' \
+      | grep -vxE 'bare|core[0-9]*|cups|desktop-security-center|firmware-updater|gnome-.*|gtk-common-themes|hwctl|kf6-.*|mesa-.*|prompting-client|snap-store|snapd|snapd-desktop-integration' \
       | sort -u > "$REPO_DIR/packages/snap-apps.txt" || true
   fi
 
@@ -151,6 +154,13 @@ backup_gnome() {
     [[ -d "$HOME/.themes" ]] && tar -czf "$REPO_DIR/gnome/archives/themes.tar.gz" -C "$HOME" .themes
     [[ -d "$HOME/.local/share/gnome-shell/extensions" ]] && tar -czf "$REPO_DIR/gnome/archives/extensions.tar.gz" -C "$HOME/.local/share/gnome-shell" extensions
     [[ -d "$HOME/.local/share/fonts" ]] && tar -czf "$REPO_DIR/gnome/archives/fonts.tar.gz" -C "$HOME/.local/share" fonts
+  else
+    if [[ ! -f "$REPO_DIR/gnome/archives/extensions.tar.gz" || ! -f "$REPO_DIR/gnome/archives/themes.tar.gz" || ! -f "$REPO_DIR/gnome/archives/fonts.tar.gz" ]]; then
+      log "NOTE: Some archives are missing; run ./backup.sh --assets to create them."
+    elif [[ -f "$REPO_DIR/gnome/extensions-user.txt" ]] && \
+      ! diff -q <(tar -tzf "$REPO_DIR/gnome/archives/extensions.tar.gz" | cut -d/ -f2 | sort -u | grep -v '^$') "$REPO_DIR/gnome/extensions-user.txt" >/dev/null 2>&1; then
+      log "NOTE: User extensions changed since last archive; run ./backup.sh --assets to update extensions.tar.gz."
+    fi
   fi
 }
 

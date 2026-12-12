@@ -94,7 +94,19 @@ restore_packages() {
 
     if [[ ${#available[@]} -gt 0 ]]; then
       log "Installing ${#available[@]} APT packages..."
-      run sudo apt-get install -y "${available[@]}"
+      if [[ "$DRY_RUN" == true ]]; then
+        run sudo apt-get install -y "${available[@]}"
+      elif ! sudo apt-get install -y "${available[@]}"; then
+        log "WARN: Batch APT install hit an error; retrying packages individually..."
+        local failed_apt=()
+        for pkg in "${available[@]}"; do
+          sudo apt-get install -y "$pkg" || failed_apt+=("$pkg")
+        done
+        if [[ ${#failed_apt[@]} -gt 0 ]]; then
+          log "WARN: Failed to install these APT packages:"
+          printf '  - %s\n' "${failed_apt[@]}"
+        fi
+      fi
     fi
 
     if [[ ${#missing[@]} -gt 0 ]]; then
@@ -110,9 +122,16 @@ restore_packages() {
       if snap list "$pkg" >/dev/null 2>&1; then
         continue
       fi
-      # Try standard install first; fall back to --classic if needed (e.g., code)
-      if [[ "$DRY_RUN" == true ]]; then
-        run snap install "$pkg"
+      local is_classic=false
+      if [[ -f "$REPO_DIR/packages/snap-raw.txt" ]] && \
+        awk -v p="$pkg" '$1==p && $NF=="classic" {found=1} END{exit !found}' "$REPO_DIR/packages/snap-raw.txt"; then
+        is_classic=true
+      fi
+
+      if [[ "$is_classic" == true ]]; then
+        run sudo snap install "$pkg" --classic || log "WARN: Failed to snap install $pkg"
+      elif [[ "$DRY_RUN" == true ]]; then
+        run sudo snap install "$pkg"
       else
         sudo snap install "$pkg" || sudo snap install "$pkg" --classic || log "WARN: Failed to snap install $pkg"
       fi
@@ -128,12 +147,19 @@ restore_packages() {
     done < "$REPO_DIR/packages/flatpak-apps.txt"
   fi
 
-  if [[ -f "$REPO_DIR/packages/vscode-extensions.txt" ]] && command -v code >/dev/null 2>&1; then
+  local code_bin
+  code_bin="$(command -v code || command -v /snap/bin/code || true)"
+  if [[ -f "$REPO_DIR/packages/vscode-extensions.txt" && -n "$code_bin" ]]; then
     log "Installing VS Code extensions..."
     while IFS= read -r ext; do
       [[ -z "$ext" || "$ext" == \#* ]] && continue
-      run code --install-extension "$ext" || true
+      run "$code_bin" --install-extension "$ext" || true
     done < "$REPO_DIR/packages/vscode-extensions.txt"
+  fi
+
+  if command -v docker >/dev/null 2>&1 && ! id -nG "$USER" | grep -qw docker; then
+    log "Adding $USER to docker group (requires relogin)..."
+    run sudo usermod -aG docker "$USER" || true
   fi
 }
 
@@ -195,11 +221,19 @@ restore_gnome() {
   done
 
   if [[ -f "$REPO_DIR/gnome/extensions-enabled.txt" ]] && command -v gnome-extensions >/dev/null 2>&1; then
-    log "Enabling GNOME extensions (may require logout/login to take effect)..."
+    log "Enabling GNOME extensions (newly extracted user extensions activate after relogin)..."
+    local pending_relogin=0
     while IFS= read -r ext; do
       [[ -z "$ext" || "$ext" == \#* ]] && continue
-      run gnome-extensions enable "$ext" || log "WARN: Could not enable $ext (try after relogin)"
+      if [[ "$DRY_RUN" == true ]] || gnome-extensions info "$ext" >/dev/null 2>&1; then
+        run gnome-extensions enable "$ext" || true
+      else
+        pending_relogin=$((pending_relogin + 1))
+      fi
     done < "$REPO_DIR/gnome/extensions-enabled.txt"
+    if [[ $pending_relogin -gt 0 ]]; then
+      log "NOTE: $pending_relogin extension(s) were extracted and registered in dconf; log out & back in to activate them."
+    fi
   fi
 }
 

@@ -63,7 +63,7 @@ chmod +x install.sh backup.sh
 
 Some items intentionally aren't automated for security and hardware compatibility:
 
-1. **Third-party APT repos / `.deb` apps:** Check `packages/apt-sources-reference/` (Docker, Google Chrome, Cursor, ChatGPT, Steam) and standalone `.deb` downloads (e.g., Discord, Obsidian, VirtualBox, VPN clients) before/after running `--packages`.
+1. **Third-party APT repos / `.deb` apps:** Check `packages/apt-sources-reference/` (Docker, Google Chrome, Cursor, ChatGPT, Steam, Ulauncher PPA) and standalone `.deb` downloads (e.g., Discord, Obsidian, VirtualBox, VPN clients) before/after running `--packages`.
 2. **GPU drivers:** Install the appropriate NVIDIA driver via *Software & Updates → Additional Drivers* or `ubuntu-drivers install`.
 3. **Secrets & Accounts:** Restore `~/.ssh` keys, Git credentials, and app logins manually.
-4. **Node / Python tools:** Install `nvm` (referenced in `.bashrc`) and any global CLI tools if needed.
+4. **CLI / Runtime tools:** Install `nvm` (Node.js) and `uv` (Python) if needed, as referenced in `.bashrc` / `~/.local/bin`.

@@ -11,6 +11,7 @@ docker-ce
 docker-ce-cli
 docker-compose-plugin
 docker-desktop
+easytag
 figcraft
 filezilla
 filmcraft
@@ -49,8 +50,6 @@ python3-pip
 shotwell
 soundcraft
 steam-launcher
-steam-libs-amd64
-steam-libs-i386:i386
 texlive-fonts-recommended
 texlive-full
 texlive-lang-arabic
@@ -58,8 +57,10 @@ texlive-latex-extra
 texlive-science
 texstudio
 ubuntu-restricted-addons
+ulauncher
 unrar
 v2rayn
+vi-launcher
 virtualbox-7.2
 wordcraft
 xvfb
