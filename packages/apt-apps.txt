@@ -44,12 +44,12 @@ pass
 pdfcraft
 photocraft
 playerctl
-prism
 python3
 python3-pip
 shotwell
 soundcraft
 steam-launcher
+tailremote
 tailscale
 tailscale-archive-keyring
 texlive-fonts-recommended

@@ -93,7 +93,6 @@ pass
 pdfcraft
 photocraft
 playerctl
-prism
 python3
 python3-pip
 shim-signed
@@ -102,6 +101,7 @@ soundcraft
 steam-launcher
 steam-libs-amd64
 steam-libs-i386:i386
+tailremote
 tailscale
 tailscale-archive-keyring
 texlive-fonts-recommended

@@ -1,5 +1,5 @@
 Name                       Version                         Rev    Tracking         Publisher            Notes
-antigravity                2.41.2                          100    latest/stable    ubuntu**             classic
+antigravity                2.43.1                          102    latest/stable    ubuntu**             classic
 antigravity-cli            1.5.30                          29     latest/stable    pfsmorigo*           -
 bare                       1.0                             5      latest/stable    canonical**          base
 code                       5333c1dd                        287    latest/stable    vscode**             classic
@@ -25,5 +25,5 @@ snap-store                 0+git.bbc2ed78                  1522   2/stable/…  
 snapd                      2.78                            28332  latest/stable    canonical**          snapd
 snapd-desktop-integration  0.9                             403    latest/stable    canonical**          -
 spotify                    1.2.95.453.g0eeebbed            99     latest/stable    spotify**            -
-telegram-desktop           7.5.4                           7206   latest/stable    telegram-desktop**   -
+telegram-desktop           7.6.0                           7207   latest/stable    telegram-desktop**   -
 vlc                        3.0.24-rc1                      4472   latest/stable    videolan**           -

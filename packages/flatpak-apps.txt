@@ -1,3 +1,2 @@
 com.obsproject.Studio
-io.github._25Dark25.ObsLite
 io.github.anandprtp.Antra
